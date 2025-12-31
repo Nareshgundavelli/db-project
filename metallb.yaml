@@ -1,0 +1,14 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: webapp-pool
+  namespace: metallb-system
+spec:
+  addresses:
+  - 172.31.11.200-172.31.11.210
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: webapp-adv
+  namespace: metallb-system

@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-code
+  namespace: webapp
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Student Details</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          margin: 30px;
+        }
+        .row {
+          margin-bottom: 20px;
+        }
+        label {
+          margin-right: 5px;
+          font-weight: bold;
+        }
+        input {
+          margin-right: 15px;
+          padding: 6px;
+          width: 140px;
+        }
+        button {
+          padding: 6px 12px;
+          cursor: pointer;
+        }
+        pre {
+          background: #f4f4f4;
+          padding: 10px;
+          width: fit-content;
+        }
+      </style>
+    </head>
+
+    <body>
+
+    <h2>Add</h2>
+
+    <div class="row">
+      <label>Name</label>
+      <input id="name" placeholder="Name">
+
+      <label>Age</label>
+      <input id="age" placeholder="Age">
+
+      <label>Class</label>
+      <input id="cls" placeholder="Class">
+
+      <label>Roll</label>
+      <input id="roll" placeholder="Roll No">
+
+      <label>Address</label>
+      <input id="address" placeholder="Address">
+
+      <button onclick="add()">Add</button>
+    </div>
+
+    <h2>Get</h2>
+
+    <div class="row">
+      <label>Name</label>
+      <input id="search" placeholder="Search name">
+
+      <button onclick="get()">Get</button>
+    </div>
+
+    <pre id="result"></pre>
+
+    <script>
+    function add() {
+      fetch('/add', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          name: document.getElementById("name").value,
+          age: document.getElementById("age").value,
+          class: document.getElementById("cls").value,
+          roll: document.getElementById("roll").value,
+          address: document.getElementById("address").value
+        })
+      }).then(() => alert("Saved successfully"));
+    }
+
+    function get() {
+      fetch('/get/' + document.getElementById("search").value)
+        .then(r => r.json())
+        .then(d => {
+          if (!d.name) {
+            document.getElementById("result").innerText = "User not found";
+          } else {
+            document.getElementById("result").innerText =
+              "Name    : " + d.name + "\n" +
+              "Age     : " + d.age + "\n" +
+              "Class   : " + d.class + "\n" +
+              "Roll No : " + d.roll + "\n" +
+              "Address : " + d.address;
+          }
+        });
+    }
+    </script>
+
+    </body>
+    </html>
+
+  nginx.conf: |
+    server {
+      listen 80;
+      location / { root /usr/share/nginx/html; index index.html; }
+      location /add { proxy_pass http://backend-service:3000; }
+      location /get/ { proxy_pass http://backend-service:3000; }
+    }
